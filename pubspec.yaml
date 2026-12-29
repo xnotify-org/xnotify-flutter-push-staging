@@ -1,0 +1,27 @@
+name: xnotify_push
+description: "Push notifications, inbox and in-app messages for Flutter apps, built on the native XNotify Push SDK."
+version: 1.0.0
+publish_to: none
+
+environment:
+  sdk: ^3.11.0
+  flutter: ">=3.41.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  pigeon: ^27.3.0
+
+flutter:
+  plugin:
+    platforms:
+      android:
+        package: ai.xnotify.flutter.push
+        pluginClass: XNotifyPushPlugin
+      ios:
+        pluginClass: XNotifyPushPlugin

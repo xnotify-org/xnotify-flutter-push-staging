@@ -1,0 +1,24 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <!-- The Push and Events plugins compare theirs, to find a mix of environments. -->
+        <meta-data
+            android:name="ai.xnotify.flutter.push.environment"
+            android:value="${xnotifyEnvironment}" />
+
+        <!-- Connects the SDK when the process starts, also when a push starts it. -->
+        <provider
+            android:name="ai.xnotify.flutter.push.XNotifyPushStartup"
+            android:authorities="${applicationId}.ai.xnotify.flutter.push"
+            android:exported="false" />
+
+        <!-- The SDK's receiver for Firebase messages. The SDK leaves it to the app to
+             declare. Android gives messages to only one such service per app. -->
+        <service
+            android:name="com.xpush.sdk.MyFirebaseMessagingService"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.google.firebase.MESSAGING_EVENT" />
+            </intent-filter>
+        </service>
+    </application>
+</manifest>
