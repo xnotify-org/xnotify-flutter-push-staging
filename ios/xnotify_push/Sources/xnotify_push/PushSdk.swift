@@ -8,6 +8,8 @@ enum PushSdk {
   private(set) static var propertyId: String?
   private static var isConnected = false
   private static var lastUnread: Int?
+  private static var tapped: Set<String> = []
+  private static var lookedForTapAt = Date.distantPast
   private static var sdk: BellIconSDK { BellIconSDK.shared }
 
   /// Connects everything that must be ready before a tap that opened the app arrives.
@@ -24,6 +26,7 @@ enum PushSdk {
     sdk.onDeepLink = { link, messageId in
       let message = XNotifyDeepLink(link, messageId: messageId)
       Task { @MainActor in
+        guard !isRepeatedTap(messageId) else { return }
         PushOutbox.send(.deepLink) { $0.onDeepLink(link: message) { _ in } }
       }
       // Dart can't answer in time whether it opened the link. It always gets it.
@@ -51,7 +54,7 @@ enum PushSdk {
     observe(.didReceiveNewMessage) { _ in unreadMayHaveChanged() }
     // A tapped push without a usable link, when `pushTapDestination` is `app`.
     observe(Notification.Name("XNotifyDefaultScreenReceived")) { info in
-      guard let messageId = info["messageId"] as? String else { return }
+      guard let messageId = info["messageId"] as? String, !isRepeatedTap(messageId) else { return }
       PushOutbox.send(.pushTap) { $0.onPushTap(messageId: messageId) { _ in } }
     }
   }
@@ -114,8 +117,18 @@ enum PushSdk {
     unreadMayHaveChanged()
     // Opens a push that was tapped before the SDK could.
     DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) {
+      MainActor.assumeIsolated { lookedForTapAt = Date() }
       APNsService.shared.processPendingPushTapIfReady()
     }
+  }
+
+  /// Up to 4.3.10, the native SDK opens a tapped push but still remembers it as unopened, so
+  /// it opens it again when `didBecomeActive` looks for such a tap. The same message at any
+  /// other time is a real one, for example a second tap in the inbox.
+  private static func isRepeatedTap(_ messageId: String?) -> Bool {
+    guard let messageId else { return false }
+    let isFirst = tapped.insert(messageId).inserted
+    return !isFirst && Date().timeIntervalSince(lookedForTapAt) < 2
   }
 
   // MARK: Pushes

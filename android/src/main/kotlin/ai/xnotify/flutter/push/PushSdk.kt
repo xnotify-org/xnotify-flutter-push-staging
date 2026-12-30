@@ -116,6 +116,13 @@ internal object PushSdk : Application.ActivityLifecycleCallbacks {
     }
     val start = { screen: Activity ->
       startedWith = screen
+      // First. The SDK fetches in-app messages while it initializes, and skips that without this.
+      if (eventKey != null) {
+        val version = app.packageManager.getPackageInfo(app.packageName, 0).versionName
+        NotificationManager.configureInApp(
+          InAppConfig(eventKey = eventKey, appVersion = version.orEmpty())
+        )
+      }
       NotificationManager.initialize(
         activity = screen,
         property_id = propertyId,
@@ -134,12 +141,6 @@ internal object PushSdk : Application.ActivityLifecycleCallbacks {
             XNotifyPushTapDestination.APP -> PushClickDestination.HOST_APP
           },
       )
-      if (eventKey != null) {
-        val version = app.packageManager.getPackageInfo(app.packageName, 0).versionName
-        NotificationManager.configureInApp(
-          InAppConfig(eventKey = eventKey, appVersion = version.orEmpty())
-        )
-      }
     }
     start(activity)
     this.start = start

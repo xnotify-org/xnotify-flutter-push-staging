@@ -1,6 +1,6 @@
 name: xnotify_push
 description: "Push notifications, inbox and in-app messages for Flutter apps, built on the native XNotify Push SDK."
-version: 1.0.0
+version: 1.0.1
 publish_to: none
 
 environment:

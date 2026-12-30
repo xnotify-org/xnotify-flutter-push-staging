@@ -13,7 +13,7 @@ let package = Package(
         .package(name: "FlutterFramework", path: "../FlutterFramework"),
         // The address and version are written by release/set-environment.sh. The setup_ios
         // command reads them from here, so keep them as plain text.
-        .package(url: "https://github.com/xnotify-org/xnotify-ios-push-staging", exact: "4.3.10"),
+        .package(url: "https://github.com/xnotify-org/xnotify-ios-push-staging", exact: "4.3.11"),
     ],
     targets: [
         .target(
